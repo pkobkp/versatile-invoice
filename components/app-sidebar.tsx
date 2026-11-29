@@ -1,8 +1,9 @@
 
-"use client";
+'use client'
 
-import { useState } from "react";
-import Link from "next/link";
+import { useState } from 'react'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import {
   LayoutDashboard,
   FilePlus2,
@@ -12,47 +13,44 @@ import {
   ReceiptText,
   Menu,
   X,
-} from "lucide-react";
+} from 'lucide-react'
 
 const navigation = [
   {
-    title: "MENU UTAMA",
+    title: 'MENU UTAMA',
     items: [
       {
-        label: "Dashboard",
-        href: "/",
+        label: 'Dashboard',
+        href: '/dashboard',
         icon: LayoutDashboard,
-        active: true,
       },
       {
-        label: "Buat Invoice",
-        href: "#buat-invoice",
+        label: 'Buat Invoice',
+        href: '/invoices/new',
         icon: FilePlus2,
-        active: false,
       },
       {
-        label: "Riwayat Invoice",
-        href: "#riwayat-invoice",
+        label: 'Riwayat Invoice',
+        href: '/invoices',
         icon: History,
-        active: false,
       },
     ],
   },
   {
-    title: "DATA MASTER",
+    title: 'DATA MASTER',
     items: [
       {
-        label: "Customer",
-        href: "#customer",
+        label: 'Customer',
+        href: '/customers',
         icon: Users,
-        active: false,
       },
     ],
   },
-];
+]
 
 export default function AppSidebar() {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(false)
+  const pathname = usePathname()
 
   return (
     <>
@@ -80,7 +78,7 @@ export default function AppSidebar() {
       {/* Sidebar */}
       <aside
         className={`fixed inset-y-0 left-0 z-50 flex w-[260px] flex-col border-r border-[#e3eae5] bg-white transition-transform duration-300 ${
-          isOpen ? "translate-x-0" : "-translate-x-full"
+          isOpen ? 'translate-x-0' : '-translate-x-full'
         } md:translate-x-0`}
       >
         {/* Brand */}
@@ -120,24 +118,26 @@ export default function AppSidebar() {
 
               <div className="space-y-1">
                 {group.items.map((item) => {
-                  const Icon = item.icon;
+                  const Icon = item.icon
+                  const isActive =
+                    item.href !== '#' && pathname === item.href
 
                   return (
                     <Link
                       key={item.label}
                       href={item.href}
                       onClick={() => setIsOpen(false)}
-                      aria-current={item.active ? "page" : undefined}
+                      aria-current={isActive ? 'page' : undefined}
                       className={`flex items-center gap-3 rounded-lg px-3 py-3 text-[13px] font-medium transition-colors ${
-                        item.active
-                          ? "bg-[#e8f5ed] text-[#16834a]"
-                          : "text-[#647268] hover:bg-[#f1f5f2] hover:text-[#17251c]"
+                        isActive
+                          ? 'bg-[#e8f5ed] text-[#16834a]'
+                          : 'text-[#647268] hover:bg-[#f1f5f2] hover:text-[#17251c]'
                       }`}
                     >
                       <Icon size={19} strokeWidth={1.9} />
                       <span>{item.label}</span>
                     </Link>
-                  );
+                  )
                 })}
               </div>
             </div>
@@ -179,5 +179,5 @@ export default function AppSidebar() {
         </div>
       </aside>
     </>
-  );
+  )
 }
