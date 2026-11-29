@@ -1,4 +1,5 @@
 import IssueInvoiceButton from '@/components/issue-invoice-button'
+import MarkInvoicePaidButton from '@/components/mark-invoice-paid-button'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
@@ -162,8 +163,12 @@ export default async function InvoiceDetailPage({
       </span>
 
       {invoice.status === 'draft' && (
-        <IssueInvoiceButton invoiceId={invoice.id} />
-      )}
+  <IssueInvoiceButton invoiceId={invoice.id} />
+)}
+
+{invoice.status === 'issued' && (
+  <MarkInvoicePaidButton invoiceId={invoice.id} />
+)}
     </div>
   </div>
 </div>
