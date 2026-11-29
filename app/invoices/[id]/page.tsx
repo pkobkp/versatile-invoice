@@ -1,5 +1,6 @@
 import IssueInvoiceButton from '@/components/issue-invoice-button'
 import MarkInvoicePaidButton from '@/components/mark-invoice-paid-button'
+import CancelInvoiceButton from '@/components/cancel-invoice-button'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
@@ -169,9 +170,44 @@ export default async function InvoiceDetailPage({
 {invoice.status === 'issued' && (
   <MarkInvoicePaidButton invoiceId={invoice.id} />
 )}
+{['issued', 'paid'].includes(invoice.status) &&
+  role === 'admin' && (
+    <CancelInvoiceButton invoiceId={invoice.id} />
+  )}
     </div>
   </div>
 </div>
+
+      {/* Riwayat Pembatalan */}
+      {invoice.status === 'cancelled' && (
+        <div className="rounded-xl border border-red-200 bg-red-50 p-6">
+          <h3 className="font-semibold text-red-800">
+            Riwayat Pembatalan Invoice
+          </h3>
+
+          <div className="mt-4 space-y-3 text-sm">
+            <div>
+              <p className="text-red-600">Tanggal Pembatalan</p>
+              <p className="mt-1 font-medium text-red-900">
+                {invoice.cancelled_at
+                  ? new Intl.DateTimeFormat('id-ID', {
+                      dateStyle: 'long',
+                      timeStyle: 'short',
+                      timeZone: 'Asia/Jakarta',
+                    }).format(new Date(invoice.cancelled_at))
+                  : '-'}
+              </p>
+            </div>
+
+            <div>
+              <p className="text-red-600">Alasan Pembatalan</p>
+              <p className="mt-1 font-medium text-red-900">
+                {invoice.cancellation_reason || '-'}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Informasi Perusahaan dan Customer */}
       <div className="grid gap-5 md:grid-cols-2">
