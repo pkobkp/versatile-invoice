@@ -84,3 +84,74 @@ a {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
+
+/* ========================================
+   PRINT INVOICE - A4
+======================================== */
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    min-height: auto !important;
+    background: #ffffff !important;
+    color: #17251c !important;
+    font-size: 11px !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  body {
+    margin: 0 !important;
+  }
+
+  /* Sembunyikan elemen aplikasi */
+  .no-print,
+  aside,
+  nav,
+  header {
+    display: none !important;
+  }
+
+  /* Hilangkan margin layout aplikasi */
+  body > div,
+  main {
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: auto !important;
+    width: 100% !important;
+  }
+
+  /* Area invoice */
+  .print-invoice {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  /* Hindari pemotongan elemen */
+  .print-invoice section,
+  .print-invoice table,
+  .print-invoice tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* Hilangkan dekorasi layar */
+  .print-invoice .rounded-xl {
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  /* Link tetap seperti teks biasa */
+  a {
+    color: inherit !important;
+    text-decoration: none !important;
+  }
+}

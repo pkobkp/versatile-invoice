@@ -34,11 +34,15 @@ export default async function NewInvoicePage() {
     .eq('is_active', true)
     .order('name', { ascending: true })
 
+  // Mengambil catatan default perusahaan
+  const { data: companySettings, error: settingsError } = await supabase
+    .from('company_settings')
+    .select('default_comments')
+    .single()
+
   return (
     <main className="min-h-screen bg-[#f7faf8] px-5 py-8 md:px-8">
       <div className="mx-auto max-w-7xl space-y-7">
-
-        {/* Header */}
         <div>
           <p className="mb-2 text-xs font-semibold uppercase tracking-[1.5px] text-[#16834a]">
             Transaksi
@@ -53,14 +57,17 @@ export default async function NewInvoicePage() {
           </p>
         </div>
 
-        {customersError ? (
+        {customersError || settingsError ? (
           <div className="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-600">
-            Gagal mengambil data Customer. Silakan muat ulang halaman.
+            Gagal mengambil data Customer atau Pengaturan Perusahaan.
+            Silakan muat ulang halaman.
           </div>
         ) : (
-          <InvoiceForm customers={customers ?? []} />
+          <InvoiceForm
+            customers={customers ?? []}
+            defaultComments={companySettings?.default_comments ?? ''}
+          />
         )}
-
       </div>
     </main>
   )

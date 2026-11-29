@@ -54,18 +54,16 @@ export default function AppSidebar() {
 
   return (
     <>
-      {/* Mobile Menu Button */}
       <button
         type="button"
         onClick={() => setIsOpen(true)}
         aria-label="Buka menu navigasi"
         aria-expanded={isOpen}
-        className="fixed left-4 top-4 z-40 flex h-10 w-10 items-center justify-center rounded-lg border border-[#e3eae5] bg-white text-[#16834a] shadow-sm md:hidden"
+        className="no-print fixed left-4 top-4 z-40 flex h-10 w-10 items-center justify-center rounded-lg border border-[#e3eae5] bg-white text-[#16834a] shadow-sm md:hidden"
       >
         <Menu size={21} />
       </button>
 
-      {/* Mobile Overlay */}
       {isOpen && (
         <button
           type="button"
@@ -75,13 +73,11 @@ export default function AppSidebar() {
         />
       )}
 
-      {/* Sidebar */}
       <aside
         className={`fixed inset-y-0 left-0 z-50 flex w-[260px] flex-col border-r border-[#e3eae5] bg-white transition-transform duration-300 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         } md:translate-x-0`}
       >
-        {/* Brand */}
         <div className="flex h-[76px] items-center justify-between border-b border-[#e3eae5] px-5">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#16834a] text-white">
@@ -108,7 +104,6 @@ export default function AppSidebar() {
           </button>
         </div>
 
-        {/* Navigation */}
         <nav className="flex-1 space-y-7 overflow-y-auto px-4 py-7">
           {navigation.map((group) => (
             <div key={group.title}>
@@ -119,8 +114,7 @@ export default function AppSidebar() {
               <div className="space-y-1">
                 {group.items.map((item) => {
                   const Icon = item.icon
-                  const isActive =
-                    item.href !== '#' && pathname === item.href
+                  const isActive = pathname === item.href
 
                   return (
                     <Link
@@ -143,16 +137,22 @@ export default function AppSidebar() {
             </div>
           ))}
 
-          {/* Settings */}
           <div>
             <p className="mb-3 px-3 text-[10px] font-bold tracking-[1.5px] text-[#94a198]">
               PREFERENSI
             </p>
 
             <Link
-              href="#pengaturan"
+              href="/settings"
               onClick={() => setIsOpen(false)}
-              className="flex items-center gap-3 rounded-lg px-3 py-3 text-[13px] font-medium text-[#647268] transition-colors hover:bg-[#f1f5f2] hover:text-[#17251c]"
+              aria-current={
+                pathname === '/settings' ? 'page' : undefined
+              }
+              className={`flex items-center gap-3 rounded-lg px-3 py-3 text-[13px] font-medium transition-colors ${
+                pathname === '/settings'
+                  ? 'bg-[#e8f5ed] text-[#16834a]'
+                  : 'text-[#647268] hover:bg-[#f1f5f2] hover:text-[#17251c]'
+              }`}
             >
               <Settings size={19} strokeWidth={1.9} />
               <span>Pengaturan</span>
@@ -160,7 +160,6 @@ export default function AppSidebar() {
           </div>
         </nav>
 
-        {/* User Profile */}
         <div className="border-t border-[#e3eae5] p-4">
           <div className="flex items-center gap-3 rounded-lg p-2">
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#e8f5ed] text-[#16834a]">

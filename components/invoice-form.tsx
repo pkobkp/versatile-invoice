@@ -29,6 +29,7 @@ type InvoiceItem = {
 
 type InvoiceFormProps = {
   customers: Customer[]
+  defaultComments: string
 }
 
 const UNIT_OPTIONS = [
@@ -72,6 +73,7 @@ function roundAmount(value: number) {
 
 export default function InvoiceForm({
   customers,
+  defaultComments,
 }: InvoiceFormProps) {
   const router = useRouter()
 
@@ -84,7 +86,7 @@ export default function InvoiceForm({
   const [taxRate, setTaxRate] = useState('0')
   const [shippingAmount, setShippingAmount] = useState('0')
   const [otherDpAmount, setOtherDpAmount] = useState('0')
-  const [otherComments, setOtherComments] = useState('')
+  const [otherComments, setOtherComments] = useState(defaultComments) 
   const [items, setItems] = useState<InvoiceItem[]>([
     { ...EMPTY_ITEM },
   ])

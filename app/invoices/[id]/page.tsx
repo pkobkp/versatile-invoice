@@ -1,6 +1,7 @@
 import IssueInvoiceButton from '@/components/issue-invoice-button'
 import MarkInvoicePaidButton from '@/components/mark-invoice-paid-button'
 import CancelInvoiceButton from '@/components/cancel-invoice-button'
+import PrintInvoiceButton from '@/components/print-invoice-button'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
@@ -113,7 +114,7 @@ export default async function InvoiceDetailPage({
   const balance = total - dp
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="print-invoice mx-auto max-w-5xl space-y-6">
 
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -129,54 +130,62 @@ export default async function InvoiceDetailPage({
           </p>
         </div>
 
-        <Link
-          href="/invoices"
-          className="inline-flex items-center justify-center rounded-lg border border-[#e3eae5] px-4 py-2 text-sm font-medium text-[#26352b] transition-colors hover:bg-[#f8faf9]"
-        >
-          Kembali ke Daftar Invoice
-        </Link>
+        <div className="no-print flex flex-wrap items-center gap-2">
+  <Link
+    href="/invoices"
+    className="inline-flex items-center justify-center rounded-lg border border-[#e3eae5] px-4 py-2 text-sm font-medium text-[#26352b] transition-colors hover:bg-[#f8faf9]"
+  >
+    Kembali ke Daftar Invoice
+  </Link>
+
+  <PrintInvoiceButton />
+</div>
       </div>
 
+      
       {/* Identitas Invoice */}
-      {/* Identitas Invoice */}
-<div className="rounded-xl border border-[#e3eae5] bg-white p-6">
-  <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-    <div>
-      <p className="text-sm text-[#7b897f]">
-        Nomor Invoice
-      </p>
-      <h2 className="mt-1 text-xl font-bold text-[#16834a]">
-        {invoice.invoice_number ?? 'Belum diterbitkan'}
-      </h2>
-      <p className="mt-2 text-sm text-[#647268]">
-        Tanggal: {formatDate(invoice.invoice_date)}
-      </p>
-    </div>
+      <div className="rounded-xl border border-[#e3eae5] bg-white p-6">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <p className="text-sm text-[#7b897f]">
+              Nomor Invoice
+            </p>
+            <h2 className="mt-1 text-xl font-bold text-[#16834a]">
+              {invoice.invoice_number ?? 'Belum diterbitkan'}
+            </h2>
+            <p className="mt-2 text-sm text-[#647268]">
+              Tanggal: {formatDate(invoice.invoice_date)}
+            </p>
+          </div>
 
-    <div className="flex flex-col items-start gap-3 sm:items-end">
-      <span
-        className={`inline-flex w-fit rounded-full px-4 py-2 text-xs font-semibold ${
-          statusStyles[invoice.status] ??
-          'bg-gray-100 text-gray-600'
-        }`}
-      >
-        {statusLabels[invoice.status] ?? invoice.status}
-      </span>
+          <div className="flex flex-col items-start gap-3 sm:items-end">
+            <span
+              className={`inline-flex w-fit rounded-full px-4 py-2 text-xs font-semibold ${
+                statusStyles[invoice.status] ??
+                'bg-gray-100 text-gray-600'
+              }`}
+            >
+              {statusLabels[invoice.status] ?? invoice.status}
+            </span>
 
-      {invoice.status === 'draft' && (
-  <IssueInvoiceButton invoiceId={invoice.id} />
-)}
+            <div className="no-print flex flex-col items-start gap-3">
+              {invoice.status === 'draft' && (
+                <IssueInvoiceButton invoiceId={invoice.id} />
+              )}
 
-{invoice.status === 'issued' && (
-  <MarkInvoicePaidButton invoiceId={invoice.id} />
-)}
-{['issued', 'paid'].includes(invoice.status) &&
-  role === 'admin' && (
-    <CancelInvoiceButton invoiceId={invoice.id} />
-  )}
-    </div>
-  </div>
-</div>
+              {invoice.status === 'issued' && (
+                <MarkInvoicePaidButton invoiceId={invoice.id} />
+              )}
+
+              {['issued', 'paid'].includes(invoice.status) &&
+                role === 'admin' && (
+                  <CancelInvoiceButton invoiceId={invoice.id} />
+                )}
+            </div>
+          </div>
+        </div>
+      </div>
+
 
       {/* Riwayat Pembatalan */}
       {invoice.status === 'cancelled' && (
@@ -400,7 +409,14 @@ export default async function InvoiceDetailPage({
           </div>
         </div>
       </div>
-
+                {/* Footer Invoice */}
+      {invoice.company_invoice_footer && (
+        <div className="rounded-xl border border-[#e3eae5] bg-white p-6">
+          <p className="whitespace-pre-line text-center text-sm text-[#647268]">
+            {invoice.company_invoice_footer}
+          </p>
+        </div>
+      )}
     </div>
   )
 }
