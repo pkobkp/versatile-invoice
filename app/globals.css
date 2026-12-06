@@ -7,7 +7,7 @@
 ======================================== */
 
 :root {
-  /* Primary - Professional Green */
+  /* Primary */
   --color-primary: #16834a;
   --color-primary-dark: #116638;
   --color-primary-light: #e8f5ed;
@@ -38,6 +38,10 @@
   /* Shadow */
   --shadow-card: 0 2px 8px rgba(20, 50, 30, 0.04);
 }
+
+/* ========================================
+   GLOBAL BASE
+======================================== */
 
 * {
   box-sizing: border-box;
@@ -86,71 +90,372 @@ a {
 }
 
 /* ========================================
-   PRINT INVOICE - A4
+   INVOICE PRINT LAYOUT - SCREEN
+======================================== */
+
+/* Layout cetak tidak tampil di layar biasa */
+.invoice-print-only {
+  display: none;
+}
+
+/* ========================================
+   INVOICE PRINT LAYOUT - A4
 ======================================== */
 
 @media print {
+  /* Ukuran kertas */
   @page {
-    size: A4;
-    margin: 12mm;
+    size: A4 portrait;
+    margin: 10mm;
   }
 
   html,
   body {
-    min-height: auto !important;
-    background: #ffffff !important;
-    color: #17251c !important;
-    font-size: 11px !important;
-    print-color-adjust: exact;
-    -webkit-print-color-adjust: exact;
-  }
-
-  body {
+    width: 100% !important;
+    min-height: 0 !important;
     margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #222222 !important;
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 11px !important;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
   }
 
-  /* Sembunyikan elemen aplikasi */
+  /* Sembunyikan tampilan aplikasi */
   .no-print,
   aside,
   nav,
-  header {
+  header,
+  .invoice-screen-only {
     display: none !important;
   }
 
-  /* Hilangkan margin layout aplikasi */
+  /* Hilangkan batas layout aplikasi */
   body > div,
   main {
+    width: 100% !important;
+    min-height: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
-    min-height: auto !important;
-    width: 100% !important;
   }
 
-  /* Area invoice */
+  /* Area utama cetak */
   .print-invoice {
+    display: block !important;
     width: 100% !important;
     max-width: none !important;
     margin: 0 !important;
     padding: 0 !important;
     background: #ffffff !important;
+    zoom: 1 !important;
+    transform: none !important;
   }
 
-  /* Hindari pemotongan elemen */
-  .print-invoice section,
-  .print-invoice table,
-  .print-invoice tr {
-    break-inside: avoid;
-    page-break-inside: avoid;
+  /* Tampilkan layout cetak */
+  .invoice-print-only {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
-  /* Hilangkan dekorasi layar */
-  .print-invoice .rounded-xl {
-    border-radius: 0 !important;
-    box-shadow: none !important;
+  /* Lembar invoice */
+  .invoice-print-sheet {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    color: #222222 !important;
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 11px !important;
+    line-height: 1.4 !important;
   }
 
-  /* Link tetap seperti teks biasa */
-  a {
+  /* ========================================
+     HEADER PERUSAHAAN
+  ======================================== */
+
+  .invoice-print-header {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: flex-start !important;
+    gap: 20px !important;
+    width: 100% !important;
+    border-bottom: 2px solid #3b4e87 !important;
+    padding-bottom: 12px !important;
+    margin-bottom: 16px !important;
+  }
+
+  /* Logo dan identitas perusahaan */
+  .invoice-company-block {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+    min-width: 0 !important;
+  }
+
+  .invoice-company-logo {
+    display: block !important;
+    width: 75px !important;
+    height: 75px !important;
+    min-width: 75px !important;
+    max-width: 75px !important;
+    object-fit: contain !important;
+    flex-shrink: 0 !important;
+  }
+
+  .invoice-company-details {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+
+  .invoice-company-name {
+    color: #263c70 !important;
+    font-size: 20px !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    margin: 0 0 6px !important;
+  }
+
+  .invoice-company-details p {
+    font-size: 10px !important;
+    line-height: 1.4 !important;
+    margin: 2px 0 !important;
+  }
+
+  .invoice-print-header p {
+    margin: 2px 0 !important;
+  }
+
+  /* ========================================
+     JUDUL DAN NOMOR INVOICE
+  ======================================== */
+
+  .invoice-title-area {
+    display: block !important;
+    flex: 0 0 230px !important;
+    min-width: 230px !important;
+    text-align: right !important;
+  }
+
+  .invoice-title-area h2 {
+    color: #8294c8 !important;
+    font-size: 28px !important;
+    font-weight: 800 !important;
+    line-height: 1.2 !important;
+    text-align: right !important;
+    margin: 0 0 8px !important;
+  }
+
+  .invoice-meta-table {
+    width: auto !important;
+    margin-left: auto !important;
+    border-collapse: collapse !important;
+    font-size: 10px !important;
+  }
+
+  .invoice-meta-table th {
+    text-align: right !important;
+    white-space: nowrap !important;
+    padding: 4px 8px 4px 0 !important;
+  }
+
+  .invoice-meta-table td {
+    text-align: right !important;
+    white-space: nowrap !important;
+    padding: 4px 0 !important;
+  }
+
+  /* ========================================
+     BILL TO
+  ======================================== */
+
+  .invoice-bill-to {
+    margin-bottom: 16px !important;
+  }
+
+  .invoice-bill-to h3,
+  .invoice-comments h3 {
+    background: #3b4e87 !important;
+    color: #ffffff !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    padding: 8px 10px !important;
+    margin: 0 0 8px !important;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+
+  .invoice-bill-to strong {
+    font-size: 11px !important;
+  }
+
+  .invoice-bill-to p,
+  .invoice-comments p {
+    font-size: 10px !important;
+    margin: 3px 0 !important;
+  }
+
+  /* ========================================
+     TABEL BARANG
+  ======================================== */
+
+  .invoice-items-section {
+    width: 100% !important;
+    margin-bottom: 16px !important;
+  }
+
+  .invoice-items-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    table-layout: fixed !important;
+    font-size: 10px !important;
+  }
+
+  .invoice-items-table th {
+    background: #3b4e87 !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    text-align: left !important;
+    padding: 8px 7px !important;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+
+  .invoice-items-table td {
+    padding: 7px !important;
+    border-bottom: 1px solid #dce1eb !important;
+    overflow-wrap: anywhere !important;
+    vertical-align: middle !important;
+  }
+
+  .invoice-items-table tbody tr:nth-child(even) {
+    background: #f1f3f7 !important;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+
+  .invoice-items-table th:nth-child(1) {
+    width: 40% !important;
+  }
+
+  .invoice-items-table th:nth-child(2) {
+    width: 20% !important;
+    text-align: right !important;
+  }
+
+  .invoice-items-table th:nth-child(3) {
+    width: 18% !important;
+    text-align: right !important;
+  }
+
+  .invoice-items-table th:nth-child(4) {
+    width: 22% !important;
+    text-align: right !important;
+  }
+
+  .invoice-items-table .text-right {
+    text-align: right !important;
+  }
+
+  /* ========================================
+     CATATAN DAN RINGKASAN
+  ======================================== */
+
+  .invoice-bottom-section {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 18px !important;
+    align-items: start !important;
+    width: 100% !important;
+    margin-top: 12px !important;
+  }
+
+  .invoice-comments {
+    border: 1px solid #dce1eb !important;
+    padding: 9px !important;
+    min-height: 90px !important;
+  }
+
+  .invoice-summary {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .invoice-summary > div {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 6px 2px !important;
+    border-bottom: 1px solid #e5e7eb !important;
+    font-size: 10px !important;
+  }
+
+  .invoice-summary strong {
+    text-align: right !important;
+    white-space: nowrap !important;
+  }
+
+  .invoice-summary .invoice-total-row {
+    border-top: 2px solid #3b4e87 !important;
+    font-weight: 700 !important;
+    font-size: 12px !important;
+    padding-top: 9px !important;
+  }
+
+  .invoice-summary .invoice-balance-row {
+    background: #e9edf7 !important;
+    color: #263c70 !important;
+    font-weight: 700 !important;
+    padding: 9px !important;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+
+  /* ========================================
+     INFORMASI PEMBAYARAN
+  ======================================== */
+
+  .invoice-payment-info {
+    margin-top: 14px !important;
+    font-size: 10px !important;
+  }
+
+  .invoice-payment-info p {
+    margin: 3px 0 !important;
+  }
+
+  /* ========================================
+     FOOTER
+  ======================================== */
+
+  .invoice-print-footer {
+    border-top: 1px solid #8294c8 !important;
+    margin-top: 20px !important;
+    padding-top: 12px !important;
+    text-align: center !important;
+    color: #3b4e87 !important;
+    font-size: 11px !important;
+  }
+
+  /* ========================================
+     PENGATURAN CETAK
+  ======================================== */
+
+  .invoice-print-sheet,
+  .invoice-print-sheet section,
+  .invoice-print-sheet table,
+  .invoice-print-sheet tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .invoice-print-sheet a {
     color: inherit !important;
     text-decoration: none !important;
   }
