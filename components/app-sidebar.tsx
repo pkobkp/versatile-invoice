@@ -11,46 +11,62 @@ import {
   Users,
   Settings,
   ReceiptText,
+  UserCog,
   Menu,
   X,
 } from 'lucide-react'
 
-const navigation = [
-  {
-    title: 'MENU UTAMA',
-    items: [
-      {
-        label: 'Dashboard',
-        href: '/dashboard',
-        icon: LayoutDashboard,
-      },
-      {
-        label: 'Buat Invoice',
-        href: '/invoices/new',
-        icon: FilePlus2,
-      },
-      {
-        label: 'Riwayat Invoice',
-        href: '/invoices',
-        icon: History,
-      },
-    ],
-  },
-  {
-    title: 'DATA MASTER',
-    items: [
-      {
-        label: 'Customer',
-        href: '/customers',
-        icon: Users,
-      },
-    ],
-  },
-]
+type AppSidebarProps = {
+  isAdmin: boolean
+}
 
-export default function AppSidebar() {
+export default function AppSidebar({
+  isAdmin,
+}: AppSidebarProps) {
   const [isOpen, setIsOpen] = useState(false)
   const pathname = usePathname()
+
+  const navigation = [
+    {
+      title: 'MENU UTAMA',
+      items: [
+        {
+          label: 'Dashboard',
+          href: '/dashboard',
+          icon: LayoutDashboard,
+        },
+        {
+          label: 'Buat Invoice',
+          href: '/invoices/new',
+          icon: FilePlus2,
+        },
+        {
+          label: 'Riwayat Invoice',
+          href: '/invoices',
+          icon: History,
+        },
+      ],
+    },
+    {
+      title: 'DATA MASTER',
+      items: [
+        {
+          label: 'Customer',
+          href: '/customers',
+          icon: Users,
+        },
+        ...(isAdmin
+          ? [
+              {
+                label: 'Manajemen User',
+                href: '/users',
+                icon: UserCog,
+              },
+            ]
+          : []),
+      ],
+    },
+  ]
 
   return (
     <>
@@ -88,6 +104,7 @@ export default function AppSidebar() {
               <h1 className="text-[16px] font-bold tracking-wide text-[#17251c]">
                 VERSATILE
               </h1>
+
               <p className="text-[10px] font-medium tracking-[1.5px] text-[#94a198]">
                 INVOICE MANAGEMENT
               </p>
@@ -121,7 +138,9 @@ export default function AppSidebar() {
                       key={item.label}
                       href={item.href}
                       onClick={() => setIsOpen(false)}
-                      aria-current={isActive ? 'page' : undefined}
+                      aria-current={
+                        isActive ? 'page' : undefined
+                      }
                       className={`flex items-center gap-3 rounded-lg px-3 py-3 text-[13px] font-medium transition-colors ${
                         isActive
                           ? 'bg-[#e8f5ed] text-[#16834a]'
@@ -168,8 +187,9 @@ export default function AppSidebar() {
 
             <div className="min-w-0">
               <p className="truncate text-[13px] font-semibold text-[#17251c]">
-                Administrator
+                {isAdmin ? 'Administrator' : 'Staff / Pengguna'}
               </p>
+
               <p className="truncate text-[11px] text-[#94a198]">
                 Versatile Packing Supplier
               </p>

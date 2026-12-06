@@ -36,7 +36,49 @@ export async function updateSession(request: NextRequest) {
     },
   )
 
-  await supabase.auth.getClaims()
+  const {
+  data,
+  error: claimsError,
+} = await supabase.auth.getClaims()
+
+const userId = data?.claims?.sub
+
+// Pengguna belum login: lanjutkan permintaan.
+if (claimsError || !userId) {
+  return supabaseResponse
+}
+
+  // Periksa status akun pada tabel profiles.
+  const { data: profile, error: profileError } = await supabase
+    .from('profiles')
+    .select('is_active')
+    .eq('id', userId)
+    .maybeSingle()
+
+  // Jika gagal memeriksa database, blokir sementara akses.
+  if (profileError) {
+    console.error('Gagal memeriksa status akun:', profileError.message)
+
+    return NextResponse.json(
+      { error: 'Status akun gagal diverifikasi. Silakan coba lagi.' },
+      { status: 503 },
+    )
+  }
+
+  // Akun tidak ditemukan atau sudah dinonaktifkan.
+  if (!profile || profile.is_active !== true) {
+    await supabase.auth.signOut()
+
+    const redirectUrl = new URL('/login?reason=inactive', request.url)
+    const redirectResponse = NextResponse.redirect(redirectUrl)
+
+    // Pastikan cookie sesi yang dihapus ikut dikirim ke browser.
+    supabaseResponse.cookies.getAll().forEach((cookie) => {
+      redirectResponse.cookies.set(cookie)
+    })
+
+    return redirectResponse
+  }
 
   return supabaseResponse
 }
