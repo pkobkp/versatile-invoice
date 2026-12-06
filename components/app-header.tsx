@@ -3,12 +3,24 @@ import {
   ChevronRight,
   House,
   UserRound,
-} from "lucide-react";
+} from 'lucide-react'
 
-export default function AppHeader() {
+type AppHeaderProps = {
+  role: 'admin' | 'staff' | null
+}
+
+export default function AppHeader({ role }: AppHeaderProps) {
+  const roleLabel =
+    role === 'admin'
+      ? 'Administrator'
+      : role === 'staff'
+        ? 'Staff'
+        : 'Pengguna'
+
   return (
     <header className="border-b border-[#e3eae5] bg-white">
       <div className="mx-auto flex min-h-[76px] max-w-5xl items-center justify-between gap-4 px-5 md:px-0">
+
         {/* Page Information */}
         <div className="min-w-0">
           <h2 className="text-lg font-bold text-[#17251c] md:text-xl">
@@ -23,7 +35,9 @@ export default function AppHeader() {
           <div className="mt-2 flex items-center gap-1.5 text-[11px]">
             <House size={12} className="text-[#94a198]" />
 
-            <span className="text-[#94a198]">Beranda</span>
+            <span className="text-[#94a198]">
+              Beranda
+            </span>
 
             <ChevronRight
               size={12}
@@ -36,11 +50,11 @@ export default function AppHeader() {
           </div>
         </div>
 
-        {/* Administrator Profile */}
+        {/* User Profile */}
         <div className="flex shrink-0 items-center gap-2.5">
           <div className="hidden text-right sm:block">
             <p className="text-xs font-semibold text-[#17251c]">
-              Administrator
+              {roleLabel}
             </p>
 
             <p className="text-[10px] text-[#94a198]">
@@ -52,7 +66,8 @@ export default function AppHeader() {
             <UserRound size={19} />
           </div>
         </div>
+
       </div>
     </header>
-  );
+  )
 }

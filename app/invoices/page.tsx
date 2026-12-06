@@ -1,11 +1,12 @@
 
 export const instant = false
-
+import { connection } from 'next/server'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import InvoiceList from '@/components/invoice-list'
 
 export default async function InvoicesPage() {
+    await connection()
   const supabase = await createClient()
 
   // Memeriksa sesi pengguna

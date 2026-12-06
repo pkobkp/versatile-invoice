@@ -1,9 +1,9 @@
 
 export const instant = false
+
 import { connection } from 'next/server'
 import type { Metadata } from 'next'
-import AppSidebar from '@/components/app-sidebar'
-import AppHeader from '@/components/app-header'
+import AppShell from '@/components/app-shell'
 import { createClient } from '@/lib/supabase/server'
 import './globals.css'
 
@@ -19,13 +19,14 @@ export default async function RootLayout({
   children: React.ReactNode
 }>) {
   await connection()
+
   const supabase = await createClient()
 
   const {
     data: { user },
   } = await supabase.auth.getUser()
 
-  let isAdmin = false
+  let role: 'admin' | 'staff' | null = null
 
   if (user) {
     const { data: profile } = await supabase
@@ -34,21 +35,19 @@ export default async function RootLayout({
       .eq('id', user.id)
       .maybeSingle()
 
-    isAdmin =
-      profile?.role === 'admin' &&
-      profile?.is_active === true
+    if (profile?.is_active === true) {
+      if (profile.role === 'admin' || profile.role === 'staff') {
+        role = profile.role
+      }
+    }
   }
 
   return (
     <html lang="id" data-scroll-behavior="smooth">
       <body>
-        <AppSidebar isAdmin={isAdmin} />
-
-        <main className="min-h-screen pt-16 md:ml-[260px] md:pt-0">
-          <AppHeader />
-
+        <AppShell role={role}>
           {children}
-        </main>
+        </AppShell>
       </body>
     </html>
   )
