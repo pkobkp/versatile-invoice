@@ -1,6 +1,4 @@
-
 import Image from 'next/image'
-
 type InvoicePrintItem = {
   id: string
   line_number: number
@@ -37,6 +35,8 @@ type InvoicePrintData = {
 type InvoicePrintLayoutProps = {
   invoice: InvoicePrintData
   items: InvoicePrintItem[]
+  logoUrl: string | null
+  logoEnabled: boolean
 }
 
 function currency(value: number) {
@@ -64,6 +64,8 @@ function date(value: string) {
 export default function InvoicePrintLayout({
   invoice,
   items,
+  logoUrl,
+  logoEnabled,
 }: InvoicePrintLayoutProps) {
   const balance = Number(invoice.total) - Number(invoice.other_dp_amount)
 
@@ -71,15 +73,19 @@ export default function InvoicePrintLayout({
     <div className="invoice-print-sheet">
       {/* Header perusahaan dan informasi invoice */}
       <div className="invoice-print-header">
-        <div className="invoice-company-block">
-          <Image
-            src="/logo.jpg"
-            alt="Logo Versatile Packing Supplier"
-            width={90}
-            height={90}
-            className="invoice-company-logo"
-            priority
-          />
+                        <div className="invoice-company-block">
+          {logoEnabled && logoUrl && (
+            <Image
+              src={logoUrl}
+              alt="Logo perusahaan"
+              width={150}
+              height={150}
+              unoptimized
+              className="invoice-company-logo"
+            />
+          )}
+
+          
 
           <div className="invoice-company-details">
             <h1 className="invoice-company-name">

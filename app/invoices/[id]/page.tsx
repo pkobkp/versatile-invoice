@@ -110,7 +110,13 @@ export default async function InvoiceDetailPage({
       </div>
     )
   }
-
+  
+    // Ambil pengaturan logo perusahaan (hanya membaca data)
+  const { data: companySettings } = await supabase
+    .from('company_settings')
+    .select('logo_url, logo_enabled')
+    .limit(1)
+    .maybeSingle()
   const subtotal = Number(invoice.subtotal)
   const taxAmount = Number(invoice.tax_amount)
   const shipping = Number(invoice.shipping_amount)
@@ -126,6 +132,8 @@ export default async function InvoiceDetailPage({
         <InvoicePrintLayout
           invoice={invoice}
           items={items}
+          logoUrl={companySettings?.logo_url ?? null}
+          logoEnabled={companySettings?.logo_enabled ?? false}
         />
       </div>
 

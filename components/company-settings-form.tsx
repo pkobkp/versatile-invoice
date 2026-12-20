@@ -19,6 +19,9 @@ type CompanySettings = {
   payment_account_number: string | null
   payment_instructions: string | null
   default_comments: string | null
+  logo_url: string | null
+  logo_path: string | null
+logo_enabled: boolean
 }
 
 export default function CompanySettingsForm({
@@ -29,24 +32,30 @@ export default function CompanySettingsForm({
   const supabase = createClient()
 
   const [form, setForm] = useState({
-    company_name: settings.company_name ?? '',
-    address: settings.address ?? '',
-    phone: settings.phone ?? '',
-    email: settings.email ?? '',
-    website: settings.website ?? '',
-    tax_number: settings.tax_number ?? '',
-    invoice_prefix: settings.invoice_prefix ?? 'INV',
-    invoice_footer: settings.invoice_footer ?? '',
-    payment_payee_name: settings.payment_payee_name ?? '',
-    payment_bank_name: settings.payment_bank_name ?? '',
-    payment_account_number: settings.payment_account_number ?? '',
-    payment_instructions: settings.payment_instructions ?? '',
-    default_comments: settings.default_comments ?? '',
-  })
+  company_name: settings.company_name ?? '',
+  address: settings.address ?? '',
+  phone: settings.phone ?? '',
+  email: settings.email ?? '',
+  website: settings.website ?? '',
+  tax_number: settings.tax_number ?? '',
+  invoice_prefix: settings.invoice_prefix ?? 'INV',
+  invoice_footer: settings.invoice_footer ?? '',
+  payment_payee_name: settings.payment_payee_name ?? '',
+  payment_bank_name: settings.payment_bank_name ?? '',
+  payment_account_number: settings.payment_account_number ?? '',
+  payment_instructions: settings.payment_instructions ?? '',
+  default_comments: settings.default_comments ?? '',
+})
 
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  const [logoUrl, setLogoUrl] = useState(settings.logo_url ?? '')
+  const [logoPath, setLogoPath] = useState(settings.logo_path ?? '')
+  const [logoEnabled, setLogoEnabled] = useState(
+  settings.logo_enabled ?? true
+)
+const [uploadingLogo, setUploadingLogo] = useState(false)
 
   function handleChange(
     e: React.ChangeEvent<
@@ -60,7 +69,108 @@ export default function CompanySettingsForm({
       [name]: value,
     }))
   }
+async function handleLogoUpload(
+  e: React.ChangeEvent<HTMLInputElement>
+) {
+  const file = e.target.files?.[0]
+  e.target.value = ''
 
+  if (!file) return
+
+  const allowedTypes = [
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+  ]
+
+  if (!allowedTypes.includes(file.type)) {
+    setError('Format logo harus JPG, PNG, atau WebP.')
+    return
+  }
+
+  if (file.size > 2 * 1024 * 1024) {
+    setError('Ukuran logo maksimal 2 MB.')
+    return
+  }
+
+  setUploadingLogo(true)
+  setError('')
+  setMessage('')
+
+  try {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+
+    if (!user) {
+      throw new Error('Sesi login tidak ditemukan.')
+    }
+
+    const extension = {
+      'image/jpeg': 'jpg',
+      'image/png': 'png',
+      'image/webp': 'webp',
+    }[file.type]
+
+    const newPath =
+      `company/${settings.id}/${Date.now()}-${crypto.randomUUID()}.${extension}`
+
+    const { error: uploadError } = await supabase.storage
+      .from('company-logos')
+      .upload(newPath, file, {
+        cacheControl: '3600',
+        upsert: false,
+        contentType: file.type,
+      })
+
+    if (uploadError) {
+      throw uploadError
+    }
+
+    const { data } = supabase.storage
+      .from('company-logos')
+      .getPublicUrl(newPath)
+
+    const newUrl = data.publicUrl
+
+    const { error: updateError } = await supabase
+      .from('company_settings')
+      .update({
+        logo_url: newUrl,
+        logo_path: newPath,
+        updated_at: new Date().toISOString(),
+        updated_by: user.id,
+      })
+      .eq('id', settings.id)
+
+    if (updateError) {
+      await supabase.storage
+        .from('company-logos')
+        .remove([newPath])
+
+      throw updateError
+    }
+
+    // Hapus logo lama setelah logo baru tersimpan.
+    if (logoPath) {
+      await supabase.storage
+        .from('company-logos')
+        .remove([logoPath])
+    }
+
+    setLogoUrl(newUrl)
+    setLogoPath(newPath)
+    setMessage('Logo perusahaan berhasil diperbarui.')
+  } catch (err) {
+    setError(
+      err instanceof Error
+        ? err.message
+        : 'Gagal mengunggah logo.'
+    )
+  } finally {
+    setUploadingLogo(false)
+  }
+}
   async function handleSubmit(
     e: React.FormEvent<HTMLFormElement>
   ) {
@@ -84,6 +194,7 @@ export default function CompanySettingsForm({
       .from('company_settings')
       .update({
         ...form,
+        logo_enabled: logoEnabled,
         updated_at: new Date().toISOString(),
         updated_by: user.id,
       })
@@ -190,7 +301,75 @@ export default function CompanySettingsForm({
           </div>
         </div>
       </section>
+      <section className="rounded-xl border border-[#e3eae5] bg-white p-6">
+  <h2 className="font-semibold text-[#17251c]">
+    Logo Perusahaan
+  </h2>
 
+  <p className="mt-1 text-sm text-[#7b897f]">
+    Logo ini akan digunakan pada invoice cetak.
+  </p>
+
+  <div className="mt-5 flex flex-col gap-5 sm:flex-row sm:items-center">
+    <div className="flex h-28 w-28 shrink-0 items-center justify-center rounded-xl border border-dashed border-[#dce5de] bg-[#f8faf9] p-2">
+      {logoUrl ? (
+        <div
+          role="img"
+          aria-label="Pratinjau logo perusahaan"
+          className="h-full w-full bg-contain bg-center bg-no-repeat"
+          style={{
+            backgroundImage: `url("${logoUrl}")`,
+          }}
+        />
+      ) : (
+        <span className="text-center text-xs text-[#7b897f]">
+          Belum ada logo
+        </span>
+      )}
+    </div>
+
+    <div className="space-y-3">
+      <div>
+        <label className={labelClass}>
+          Upload Logo Baru
+        </label>
+
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={handleLogoUpload}
+          disabled={uploadingLogo}
+          className="mt-2 block w-full text-sm text-[#647268] file:mr-3 file:rounded-lg file:border-0 file:bg-[#eaf4ed] file:px-4 file:py-2 file:font-medium file:text-[#16834a] hover:file:bg-[#dcefe1] disabled:opacity-50"
+        />
+
+        <p className="mt-1 text-xs text-[#7b897f]">
+          Format JPG, PNG, atau WebP. Maksimal 2 MB.
+        </p>
+      </div>
+
+      {uploadingLogo && (
+        <p className="text-sm text-[#16834a]">
+          Mengunggah logo...
+        </p>
+      )}
+
+      <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-[#34443a]">
+        <input
+          type="checkbox"
+          checked={logoEnabled}
+          onChange={(e) => setLogoEnabled(e.target.checked)}
+          className="h-4 w-4 accent-[#16834a]"
+        />
+        Logo Aktif
+      </label>
+
+      <p className="text-xs text-[#7b897f]">
+        Jika tidak dicentang, logo tidak ditampilkan pada invoice cetak.
+        Pengaturan berlaku setelah tombol Simpan Pengaturan ditekan.
+      </p>
+    </div>
+  </div>
+</section>
       <section className="rounded-xl border border-[#e3eae5] bg-white p-6">
         <h2 className="font-semibold text-[#17251c]">
           Pengaturan Invoice

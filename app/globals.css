@@ -190,23 +190,26 @@ a {
   }
 
   /* Logo dan identitas perusahaan */
-  .invoice-company-block {
-    display: flex !important;
-    flex: 1 1 auto !important;
-    align-items: flex-start !important;
-    gap: 12px !important;
-    min-width: 0 !important;
-  }
+.invoice-company-block {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 12px !important;
+  min-width: 0 !important;
+}
 
   .invoice-company-logo {
-    display: block !important;
-    width: 75px !important;
-    height: 75px !important;
-    min-width: 75px !important;
-    max-width: 75px !important;
-    object-fit: contain !important;
-    flex-shrink: 0 !important;
-  }
+  display: block !important;
+  width: 150px !important;
+  height: 150px !important;
+  min-width: 150px !important;
+  max-width: 150px !important;
+  object-fit: contain !important;
+  object-position: left center !important;
+  flex: 0 0 150px !important;
+  margin: 0 !important;
+}
 
   .invoice-company-details {
     flex: 1 1 auto !important;
